@@ -1,0 +1,23 @@
+{
+  "name": "db",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "db:generate":"prisma generate",
+    "db:push":"prisma"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "prisma": "^6.15.0"
+  },
+  "devDependencies": {
+    "@prisma/client": "^6.15.0"
+  },
+  "exports":{
+    ".":"./src/index.ts"
+  }
+}

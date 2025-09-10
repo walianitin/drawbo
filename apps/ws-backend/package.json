@@ -1,0 +1,36 @@
+{
+  "name": "ws-backend",
+  "version": "1.0.0",
+  "description": "ws backend for monorepo",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "pnpm run build  && pnpm run start",
+    "start": "node dist/index.js",
+    "build": "tsc -b"
+  },
+  "turbo": {
+    "pipeline": {
+      "build": {
+        "dependsOn": [],
+        "outputs": [
+          "dist/**"
+        ]
+      },
+      "dev": {
+        "dependsOn": [
+          "^build"
+        ]
+      },
+      "lint": {},
+      "test": {}
+    }
+  },
+  "dependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "ws": "^8.18.3"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
