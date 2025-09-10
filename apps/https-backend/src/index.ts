@@ -1,6 +1,5 @@
 import express from "express";
-
-
+import {prisma} from '@repo/db'
 import { z } from "zod";
 
 
@@ -18,15 +17,17 @@ const sigin=z.object({
     Passaword:z.string()
 })
 
-app.post('/signup',(req,res)=>{
-    const body = req.body;
-    const result = signup.safeParse(body);
-    if (!result.success) {
-        return res.status(400).json({
-            message: "Input is invalid",
-            errors: result.error.errors
-        });
-    }
+
+app.get('/signup', async (req,res)=>{
+
+    const user =await prisma.user.create({
+        data:{
+      name: 'John Doe',
+      email: 'john@example.com',
+      password: 'securepassword'
+        }
+    });
+    console.log('created user :',user)  ;
     // Continue with signup logic here
     //db connection and return 
 

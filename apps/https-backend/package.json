@@ -22,8 +22,9 @@
     "test": {}
   }
 },
-  "dependencies": {
-    "@repo/typescript-config":"workspace:*"
+  "devDependencies": {
+    "@repo/typescript-config":"workspace:*",
+    "@repo/db":"workspace:*"
 
   },
   "keywords": [],
