@@ -1,55 +1,111 @@
 import express from "express";
-import {prisma} from '@repo/db'
+import { prisma } from '@repo/db';
 import { z } from "zod";
-
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken"
 
 const app = express();
-
 app.use(express.json());
 
-const signup = z.object({
-    name: z.string(),
-    Email: z.string().email(),
-    Password: z.string().min(6)
+const SignupInput = z.object({
+    email: z.string().email(),
+    password: z.string().min(6),
+    name:z.string()
 });
-const sigin=z.object({
-    Email:z.string(),
-    Passaword:z.string()
+
+app.get('/',(req,res)=>{
+    return res.send("started")
 })
+app.post('/api/vi/signup', async (req, res) => {
+    const body = req.body;
+    const result = SignupInput.safeParse(body);
 
+    if (!result.success) {
+        return res.status(400).send({
+            message: "Inputs are wrong",
+            error: result.error.errors
+        });
+    }
 
-app.get('/signup', async (req,res)=>{
+    const { email, password,name } = result.data;
 
-    const user =await prisma.user.create({
-        data:{
-      name: 'John Doe',
-      email: 'john@example.com',
-      password: 'securepassword'
-        }
+    const userExists = await prisma.user.findFirst({
+        where: { email }
     });
-    console.log('created user :',user)  ;
-    // Continue with signup logic here
-    //db connection and return 
 
-    res.json({ message: "Signup successful" })
+    if (userExists) {
+        return res.status(409).send({
+            message: "User already registered"
+        });
+    }
 
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        await prisma.user.create({
+            data: {
+                email:email,
+                password: hashedPassword,
+                name:name
+            }
+        });
+        return res.status(201).send({
+            message: "User created successfully"
+        });
+    } catch (err: any) {
+        return res.status(500).send({
+            error: err.message
+        });
+    }
 });
-app.post("/signin",(req,res)=>{
-        const body=req.body;
-        const result=body.safeParse(sigin)
-        if(!result.success) {
-            return res.json({
-                message:" wrong input param",
-                statusbar:404,
-                error:result.error.errors
-        })}
 
-        //check whether the input match the db 
-        //if yes generate a token and store in local 
-        
+const signinInput=z.object({
+    email:z.string().email(),
+    password:z.string()
+})
+app.post('/api/vi/signin',async(req,res)=>{
+    const body=req.body
+    const result= signinInput.safeParse(body)
+    if(!result.success){
+         return res.status(400).send({
+            message: "Inputs are wrong",
+            error: result.error.errors
+        });
+    } 
 
+    //validate user 
+    const {email,password}=result.data;
+    const user= await prisma.user.findFirst({
+        where:{
+            email:email
+        }
+
+    })
+    if(!user){
+        return res.send({
+            message:"user does not exists "
+        })
+    }
+   
+    const isValid=await bcrypt.compare(password,user.password);
+    if(!isValid){
+        return res.status(401).send({
+            message:"invalid email or password", password,
+            user:user.password,
+            isValid
+       
+        })
+    }
+const token = jwt.sign(
+  { userId: user.id, email: user.email }, // payload
+  'your-secret-key', // secret
+  { expiresIn: '1h' } // options
+);
+    
+    return  res.send({
+         message:"sign in successful",token
+     })
 })
 
-app.listen(3540,()=>{
+app.listen(3540, () => {
     console.log("https server started");
-})
+});
