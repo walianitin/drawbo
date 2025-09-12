@@ -27,11 +27,15 @@
     }
   },
   "devDependencies": {
+    "@repo/db": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@repo/db":"workspace:*",
+    "@repo/zod-types":"workspace:*",
     "ws": "^8.18.3"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "@types/ws": "^8.18.1"
+  }
 }

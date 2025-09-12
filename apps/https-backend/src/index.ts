@@ -3,7 +3,7 @@ import { prisma } from '@repo/db';
 import { z } from "zod";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken"
-
+import middleware from "./middleware";
 const app = express();
 app.use(express.json());
 
@@ -89,10 +89,7 @@ app.post('/api/vi/signin',async(req,res)=>{
     const isValid=await bcrypt.compare(password,user.password);
     if(!isValid){
         return res.status(401).send({
-            message:"invalid email or password", password,
-            user:user.password,
-            isValid
-       
+            message:"invalid email or password"
         })
     }
 const token = jwt.sign(
@@ -100,10 +97,15 @@ const token = jwt.sign(
   'your-secret-key', // secret
   { expiresIn: '1h' } // options
 );
-    
-    return  res.send({
-         message:"sign in successful",token
-     })
+        return res.json({
+            message:"sigin in succcessful",token
+        })
+})
+app.post("/api/vi/room", middleware,async (req,res)=>{      
+        const token=req.header('authentication')|| "";
+        res.json({wsUrl:`ws://localhost:8080?token=${token}`});
+        
+
 })
 
 app.listen(3540, () => {
