@@ -1,5 +1,5 @@
 import express from "express";
-import { prisma } from '@repo/db';
+import {prisma } from '@repo/db';
 import { z } from "zod";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken"
@@ -45,7 +45,8 @@ app.post('/api/vi/signup', async (req, res) => {
             data: {
                 email:email,
                 password: hashedPassword,
-                name:name
+                name:name,
+                avatar:"fhadf"
             }
         });
         return res.status(201).send({
@@ -102,10 +103,9 @@ const token = jwt.sign(
         })
 })
 app.post("/api/vi/room", middleware,async (req,res)=>{      
-        const token=req.header('authentication')|| "";
-        res.json({wsUrl:`ws://localhost:8080?token=${token}`});
-        
-
+        const token=req.header('Authorization')|| "";
+        const roomId='room-'+Date.now();
+        res.json({wsUrl:`ws://localhost:8080?token=${token}&roomId=${roomId}`});
 })
 
 app.listen(3540, () => {

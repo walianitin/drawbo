@@ -7,14 +7,35 @@
 generator client {
   provider = "prisma-client-js"
 }
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-model user{
+model User{
   id Int @unique @default(autoincrement())
   name String
   email String
   password String
+  avatar String
+  chats chat[] // relation field for chat messages
+  rooms Room[] // relation field for rooms where user is admin
+
+}
+model Room{
+  id Int @unique @default(autoincrement())
+  createdAt DateTime @default(now())
+  adminid Int
+  slug String @unique
+  admin User @relation(fields: [adminid], references: [id])
+  chats chat[] // opposite relation field for chat messages
+
+} 
+model chat{
+  id Int @unique @default(autoincrement())
+  message String
+  userid Int
+  roomid Int
+  user User @relation(fields: [userid], references: [id])
+  room Room @relation(fields: [roomid],references: [id])
+
 }
